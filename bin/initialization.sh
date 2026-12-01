@@ -17,11 +17,16 @@ print_yellow() {
 	echo -e "\033[0;33m$1\033[0m"
 }
 
-echo "当前脚本目录： $(pwd)"
-cd /Users/athena/GitHubRepos/astralwaveorg
-echo "打开后目录： $(pwd)"
-
 set -e # 遇到错误立即退出
+
+if [[ "$#" != 1 || "$1" != "--rewrite-history" ]]; then
+    print_red "此脚本会重写 main 历史并强制推送。常规推送请使用 git push origin main。"
+    exit 1
+fi
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+cd -- "$script_dir/.."
+echo "打开后目录： $(pwd)"
 
 # 1. 创建一个脱离历史的新分支
 git checkout --orphan temp_main

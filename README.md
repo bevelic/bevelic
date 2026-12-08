@@ -9,4 +9,4 @@
 - **[eoysky-common-utils](https://github.com/EOYSKY/eoysky-common-utils)**：早期写的 Java 公共库，封装 HTTP 请求、表单和 JSON 序列化，以及接口返回和分页结果。
 - **[Lyra](https://github.com/bevelic/lyra)**：给自托管音乐库整理歌词、修正标签、查找重复曲目的 Python 工具。
 
-我在 [星辰跳动](https://blog.bevelic.dev/) 记录开发笔记和排查问题的过程。
+我在 [星辰跳动](https://bevelic.dev/) 记录开发笔记和排查问题的过程。

@@ -36,15 +36,18 @@ nav { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; }
 nav a { font-size: .92rem; color: var(--muted); text-decoration: none; }
 nav a:hover, nav a[aria-current] { color: var(--accent); text-decoration: underline; }
 main { min-height: 55vh; padding-bottom: 4rem; }
-.hero { padding: clamp(2.8rem, 8vw, 6.5rem) 0 clamp(2.9rem, 7vw, 5.5rem); border-bottom: 1px solid var(--line); }
-.hero h1 { font-size: clamp(3rem, 9vw, 5.5rem); margin: .65rem 0 .95rem; }
+.hero { display: grid; justify-items: center; gap: .85rem; text-align: center; padding-block: clamp(1.75rem, 4.5vw, 3.75rem) clamp(1.6rem, 3.6vw, 2.85rem); border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.35rem); line-height: 1.15; }
+.hero-english { display: block; font-family: Georgia, "Times New Roman", serif; font-size: .43em; line-height: 1.25; font-weight: 400; color: var(--accent); margin-block-start: .28rem; letter-spacing: -.01em; }
+.hero-motto { max-inline-size: 28rem; margin-inline: .5rem; color: var(--muted); line-height: 1.65; text-wrap: balance; }
 .eyebrow { display: flex; align-items: center; gap: .5rem; color: var(--accent); font-size: .79rem; font-weight: 680; letter-spacing: .07em; text-transform: uppercase; }
-.eyebrow span { width: .48rem; height: .48rem; background: var(--copper); border-radius: 50%; }
 .lede { max-width: 39rem; color: var(--muted); font-size: 1.07rem; }
-.hero-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-block-start: .15rem; }
 .action, .search button { display: inline-block; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); border-radius: .45rem; padding: .5rem .9rem; text-decoration: none; font: inherit; font-weight: 650; cursor: pointer; }
 .action.secondary { background: none; color: var(--accent); }
+.hero-actions .action { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: .94rem; }
 .home-section, .archive-group { margin-top: 2.8rem; }
+.featured-notes { margin-block-start: clamp(1.35rem, 3vw, 2rem); }
 .section-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .95rem; }
 .section-title .eyebrow { margin-bottom: .28rem; }
 .section-title > a { font-size: .91rem; }
@@ -61,6 +64,11 @@ main { min-height: 55vh; padding-bottom: 4rem; }
 .post-title:hover { color: var(--accent); text-decoration: underline; }
 .post-meta { display: flex; gap: .6rem; white-space: nowrap; }
 time, .post-meta { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.featured-notes .post-list li { display: grid; align-content: start; }
+@media (min-width: 48rem) {
+  .featured-notes .post-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .featured-notes .post-list li { grid-template-rows: 1fr auto; align-items: start; gap: .65rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); }
+}
 .page-heading { padding: 3rem 0 1.5rem; }
 .page-heading h1 { margin: .3rem 0 .55rem; }
 .page-heading .action { margin-top: 1rem; }
@@ -112,7 +120,6 @@ html[data-theme="dark"] {
   --bg:#131c1b; --paper:#1b2825; --ink:#edf0e8; --muted:#b2c2b9; --line:#374742; --accent:#a3d6c0; --wash:#253832; --focus:#8ed3ee; --copper:#dea48e;
 }
 .brand-english { color:var(--muted); font-size:.78rem; font-weight:500; padding-left:.48rem; border-left:1px solid var(--line); }
-.hero-english { display:block; font-family: Georgia, "Times New Roman", serif; font-size:.44em; font-weight:400; color:var(--accent); margin-top:.12em; letter-spacing:-.01em; }
 .section-title h2, .hero h1 { font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; }
 .theme-toggle { display:inline-grid; place-items:center; color:var(--muted); background:var(--paper); border:1px solid var(--line); width:2rem; height:2rem; border-radius:50%; cursor:pointer; flex:none; }
 .theme-toggle svg { width:1rem; height:1rem; }

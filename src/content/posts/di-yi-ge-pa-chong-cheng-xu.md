@@ -1,0 +1,168 @@
+---
+title: "第一个爬虫程序"
+pubDatetime: "2019-08-07T00:48:22+08:00"
+description: "2019年第一个 Python 爬虫实战，爬取小说网站"
+slug: "di-yi-ge-pa-chong-cheng-xu"
+legacyPath: "/2019/08/07/di-yi-ge-pa-chong-cheng-xu/"
+tags: ["爬虫", "requests", "实战"]
+categories: ["Python", "爬虫"]
+topic: "beginner"
+recordedOn: "2026-03-18"
+retrospective: true
+---
+
+2019 年夏天，刚学 Python 不久，突发奇想：能不能让电脑帮我下小说？
+
+手动复制粘贴太累了。
+
+## 环境准备
+
+```bash
+# 安装依赖
+pip install requests beautifulsoup4
+```
+
+## 第一个爬虫
+
+```python
+import requests
+from bs4 import BeautifulSoup
+
+# 目标URL
+url = "https://example.com/novel/1"
+
+# 伪装浏览器
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+}
+
+# 发送请求
+response = requests.get(url, headers=headers)
+response.encoding = 'utf-8'
+
+# 解析HTML
+soup = BeautifulSoup(response.text, 'html.parser')
+
+# 提取标题
+title = soup.find('h1').get_text()
+print(f"小说标题: {title}")
+
+# 提取章节
+chapters = soup.find_all('a', class_='chapter-link')
+for chapter in chapters[:10]:  # 取前10章
+    print(f"- {chapter.get_text()}")
+```
+
+## 完整脚本
+
+```python
+import requests
+from bs4 import BeautifulSoup
+import time
+import os
+
+class NovelSpider:
+    def __init__(self, novel_id):
+        self.base_url = f"https://example.com/novel/{novel_id}"
+        self.headers = {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+        }
+        self.novel_id = novel_id
+
+    def get_chapter_list(self):
+        """获取章节列表"""
+        response = requests.get(self.base_url, headers=self.headers)
+        soup = BeautifulSoup(response.text, 'html.parser')
+
+        chapters = []
+        for a in soup.find_all('a', class_='chapter-link'):
+            chapters.append({
+                'title': a.get_text(),
+                'url': a.get('href')
+            })
+        return chapters
+
+    def get_chapter_content(self, url):
+        """获取章节内容"""
+        response = requests.get(url, headers=self.headers)
+        soup = BeautifulSoup(response.text, 'html.parser')
+
+        # 获取正文
+        content = soup.find('div', class_='content')
+        return content.get_text() if content else ""
+
+    def save_novel(self, save_path):
+        """保存小说到文件"""
+        chapters = self.get_chapter_list()
+
+        with open(save_path, 'w', encoding='utf-8') as f:
+            for i, chapter in enumerate(chapters):
+                print(f"正在下载: {chapter['title']}")
+
+                content = self.get_chapter_content(chapter['url'])
+                f.write(f"\n\n{'='*50}\n")
+                f.write(f"{chapter['title']}\n")
+                f.write(f"{'='*50}\n\n")
+                f.write(content)
+
+                time.sleep(1)  # 别请求太快
+
+        print(f"下载完成，保存到: {save_path}")
+
+# 使用
+if __name__ == '__main__':
+    spider = NovelSpider('12345')
+    spider.save_novel('novel.txt')
+```
+
+## 遇到的问题
+
+### 问题1：乱码
+
+```python
+# 解决方案
+response.encoding = response.apparent_encoding
+# 或者
+response.encoding = 'utf-8'
+```
+
+### 问题2：反爬
+
+```python
+# 解决方案
+headers = {
+    'User-Agent': 'Mozilla/5.0 ...',
+    'Referer': 'https://example.com',
+    'Cookie': 'xxx'  # 登录后的 cookie
+}
+
+# 加上延时
+time.sleep(1)
+```
+
+### 问题3：IP 被封
+
+```python
+# 解决方案
+# 1. 降低请求频率
+# 2. 使用代理
+proxies = {
+    'http': 'http://127.0.0.1:7890',
+    'https': 'http://127.0.0.1:7890'
+}
+response = requests.get(url, headers=headers, proxies=proxies)
+```
+
+## 感悟
+
+爬虫是个双刃剑。
+
+- 好用：批量获取数据
+- 用坏：可能违法
+
+我的原则：
+- 只爬公开数据
+- 别太频繁
+- 尊重 robots.txt
+
+后来这个网站改版了，爬虫就废 了。但学到的知识还在。

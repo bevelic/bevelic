@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+const entries = await posts();
+---
+<Base title="技术博客">
+  <header class="page-heading">
+    <p class="eyebrow">Notes</p><h1>技术博客</h1>
+    <p class="lede">一共 {entries.length} 篇。按旧站归档时间排序。较早的回顾笔记只显示年份，项目复盘会另注明实践背景。</p>
+  </header>
+  <form role="search" class="search" id="blog-search" hidden>
+    <label for="query">搜索文章</label><input id="query" name="q" type="search" placeholder="如：对账、Kafka、代码评审" autocomplete="off"/>
+    <button type="submit">搜索</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results" class="post-list" hidden></ul>
+  <div id="all-posts"><PostList entries={entries}/></div>
+  <script>
+    interface Result { title: string; description: string; url: string; date: string; text: string }
+    const form = document.querySelector<HTMLFormElement>('#blog-search')!;
+    const input = document.querySelector<HTMLInputElement>('#query')!;
+    const full = document.querySelector<HTMLElement>('#all-posts')!;
+    const result = document.querySelector<HTMLUListElement>('#search-results')!;
+    const status = document.querySelector<HTMLElement>('#search-status')!;
+    let searchData: Result[] | undefined;
+    let revision = 0;
+    form.hidden = false;
+    async function search() {
+      const current = ++revision;
+      const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        full.hidden = false; result.hidden = true; status.textContent = ''; return;
+      }
+      status.textContent = '正在搜索…';
+      try {
+        if (!searchData) {
+          const response = await fetch('/search.json');
+          if (!response.ok) throw new Error('Search unavailable');
+          searchData = await response.json() as Result[];
+        }
+        if (current !== revision) return;
+        const hits = searchData.filter(p => {
+          const text = [p.title, p.description, p.text].join(' ').toLowerCase();
+          return words.every(word => text.includes(word));
+        });
+        status.textContent = hits.length ? `找到 ${hits.length} 篇文章` : '没有找到匹配的文章。';
+        full.hidden = true; result.hidden = false;
+        result.replaceChildren(...hits.map(p => {
+          const row = document.createElement('li');
+          const a = document.createElement('a'); a.className = 'post-title'; a.href = p.url; a.textContent = p.title;
+          const date = document.createElement('time'); date.dateTime = p.date; date.textContent = p.date;
+          row.append(a, date); return row;
+        }));
+      } catch {
+        if (current !== revision) return;
+        full.hidden = false; result.hidden = true; status.textContent = '搜索暂不可用，可以继续浏览全部文章。';
+      }
+    }
+    form.addEventListener('submit', e => {e.preventDefault(); void search();});
+    input.addEventListener('input', () => { if (!input.value.trim()) void search(); });
+  </script>
+</Base>

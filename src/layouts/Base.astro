@@ -1,0 +1,52 @@
+---
+import '../styles/site.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import CodeCopy from '../components/CodeCopy.astro';
+import { brand } from '../lib/site';
+interface Props { title?: string; description?: string; kind?: 'website' | 'article'; noindex?: boolean }
+const { title, description = brand.description, kind = 'website', noindex = false } = Astro.props;
+const name = title ? `${title} · ${brand.title}` : brand.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [{label:'文章',url:'/blog/'}, {label:'专题',url:'/topic/'}, {label:'归档',url:'/archives/'}, {label:'关于',url:'/about/'}];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <script is:inline>
+    try {
+      const mode = localStorage.getItem('bevelic-theme');
+      if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{name}</title>
+  <meta name="description" content={description}/>
+  {noindex && <meta name="robots" content="noindex,follow"/>}
+  {!noindex && <link rel="canonical" href={canonical}/>}
+  <meta property="og:type" content={kind}/>
+  <meta property="og:title" content={name}/>
+  <meta property="og:description" content={description}/>
+  {!noindex && <meta property="og:url" content={canonical}/>}
+  <meta property="og:locale" content="zh_CN"/>
+  <meta property="og:site_name" content={brand.name}/>
+  <meta property="og:image" content={new URL('/brand/app-icon.png', Astro.site)}/>
+  <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png"/>
+  <meta name="theme-color" content="#182c29"/>
+  <link rel="alternate" type="application/rss+xml" title={brand.name} href="/rss.xml"/>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header"><div class="frame header-inner">
+    <a class="brand" href="/"><img class="brand-mark" src="/brand/favicon.svg" width="30" height="30" alt=""/>{brand.title}<span class="brand-english">Bevelic</span></a>
+    <div class="flex items-center gap-3 md:gap-5"><nav aria-label="主导航">{nav.map(({label,url}) => <a href={url} aria-current={Astro.url.pathname.startsWith(url) ? 'page' : undefined}>{label}</a>)}</nav><ThemeToggle/></div>
+  </div></header>
+  <main id="main" class="frame"><slot /></main>
+  <CodeCopy/>
+  <footer class="frame site-footer"><span>Bevelic · CC BY-NC-SA 4.0</span>
+    <nav aria-label="站点链接"><a href="/explore/">探索</a><a href="/friends/">友链</a><a href="/rss.xml">RSS</a><a href="https://github.com/bevelic">GitHub</a></nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+---
+import { brand } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { posts } from '../lib/posts';
+const all = await posts();
+const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'ai-code-review-with-evidence'];
+const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
+const projects = [
+  {title:'Agent Relay', url:'https://github.com/bevelic/AgentRelayNext', info:'把代码实现和独立评审交给不同工具。合并前，我会自己核对改动和测试结果。'},
+  {title:'CFDeck', url:'https://github.com/bevelic/CFDeck', info:'在桌面和 Android 上查 Cloudflare 域名、DNS 记录和 Tunnel 状态。'},
+  {title:'eoysky-common-utils', url:'https://github.com/EOYSKY/eoysky-common-utils', info:'早期写的 Java 公共库，封装 HTTP 请求、表单、JSON 和分页结果。'},
+  {title:'Lyra', url:'https://github.com/bevelic/lyra', info:'整理自托管音乐库的歌词和标签，顺手找出重复曲目。'},
+];
+---
+<Base>
+<section class="hero">
+  <p class="eyebrow"><span></span> Notes by Bevelic</p>
+  <h1>{brand.title}<span class="hero-english">Bevelic</span></h1>
+  <p class="lede">我做 Java 后端和银行基础平台开发，写过对账、告警和发布审计。近几年也在研究怎么让 AI 参与开发，又能让人看清每一处改动。这里记下那些值得回头看的问题。</p>
+  <div class="hero-actions"><a class="action" href="/blog/">浏览文章</a><a class="action secondary" href="https://github.com/bevelic">GitHub ↗</a></div>
+</section>
+<section class="home-section">
+  <div class="section-title"><div><p class="eyebrow">Selected notes</p><h2>从这几篇读起</h2></div><a href="/topic/">按专题浏览 →</a></div>
+  <PostList entries={featured}/>
+</section>
+<section class="home-section">
+  <div class="section-title"><div><p class="eyebrow">Open source</p><h2>我做的工具</h2></div></div>
+  <div class="project-grid">{projects.map(p => <a class="project" href={p.url}><strong>{p.title}</strong><span aria-hidden="true">↗</span><p>{p.info}</p></a>)}</div>
+</section>
+<section class="home-section">
+  <div class="section-title"><div><p class="eyebrow">Archive</p><h2>最近记录</h2></div><a href="/archives/">全部年份 →</a></div>
+  <PostList entries={all.slice(0, 5)} descriptions={false}/>
+</section>
+</Base>

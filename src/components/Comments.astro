@@ -1,0 +1,26 @@
+---
+const { path } = Astro.props as {path: string};
+const enabled = import.meta.env.PUBLIC_COMMENTS_ENABLED === 'true';
+const envId = import.meta.env.PUBLIC_TWIKOO_ENV_ID || 'https://twikoo-worker.jonny-chang.workers.dev';
+---
+{enabled && <section class="article-comments" aria-labelledby="comments-label">
+  <h2 id="comments-label">评论</h2>
+  <div id="twikoo" data-twikoo-path={decodeURI(path)} data-twikoo-env={envId}></div>
+  <script>
+    interface Twikoo { init: (options: {el: string; envId: string; path: string}) => Promise<unknown> }
+    const target = document.querySelector<HTMLElement>('#twikoo');
+    if (target && target.dataset.twikooEnv && target.dataset.twikooPath) {
+      const {twikooEnv, twikooPath} = target.dataset;
+      const loader = document.createElement('script');
+      loader.src = 'https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js';
+      const failed = () => { target.textContent = '评论暂时无法加载。'; };
+      loader.onerror = failed;
+      loader.onload = () => {
+        const twikoo = (window as Window & {twikoo?: Twikoo}).twikoo;
+        if (twikoo) void twikoo.init({el: '#twikoo', envId: twikooEnv, path: twikooPath}).catch(failed);
+        else failed();
+      };
+      document.head.append(loader);
+    }
+  </script>
+</section>}

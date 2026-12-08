@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import Comments from '../../components/Comments.astro';
+import { posts, related, shortDate, topicLabels, seriesLabels, tagSlug } from '../../lib/posts';
+export async function getStaticPaths() {
+  const entries = await posts();
+  return entries.map(entry => ({params:{slug:entry.data.slug}, props:{entry, suggested:related(entry, entries)}}));
+}
+const {entry, suggested} = Astro.props;
+const {Content, headings} = await render(entry);
+const p = entry.data;
+const sections = headings.filter(h => h.depth === 2);
+---
+<Base title={p.title} description={p.description || undefined} kind="article">
+  <article class="article">
+    <header class="article-heading">
+      <a class="back-link" href="/blog/">← 技术博客</a>
+      <h1>{p.title}</h1>
+      <div class="article-meta">
+        {p.retrospective ? <span>{shortDate(entry).slice(0,4)} 年笔记 · 后补整理</span> : <span>发表 <time datetime={p.pubDatetime}>{shortDate(entry)}</time></span>}
+        <a href={`/topic/#${p.topic}`}>{topicLabels[p.topic]}</a>
+        {p.series && <a href={`/topic/#${p.series}`}>{seriesLabels[p.series]}</a>}
+      </div>
+      {p.retrospective && p.recordedOn && <p class="practice">仓库最早记录：{p.recordedOn}。归档年份保留旧站标注。</p>}
+      {p.experience && <p class="practice">实践背景：{p.experience}</p>}
+      {p.note && <p class="editorial-note">{p.note}</p>}
+    </header>
+    {sections.length >= 4 && <details class="toc"><summary>本文目录</summary><ul>{sections.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></details>}
+    <div class="prose"><Content/></div>
+    {p.tags.length > 0 && <ul class="tags" aria-label="标签">{p.tags.map(tag => <li><a href={`/tags/${encodeURIComponent(tagSlug(tag))}/`}>{tag}</a></li>)}</ul>}
+    {suggested.length > 0 && <aside class="related"><h2>接着读</h2><PostList entries={suggested} descriptions={false}/></aside>}
+    <Comments path={p.legacyPath ?? Astro.url.pathname}/>
+  </article>
+</Base>

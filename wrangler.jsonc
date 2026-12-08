@@ -1,0 +1,13 @@
+{
+  "name": "bevelic",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "bevelic.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "previews": {}
+}

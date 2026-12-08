@@ -1,0 +1,29 @@
+<script>
+  if (navigator.clipboard) {
+    for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+      const code = pre.querySelector('code');
+      if (!code) continue;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = '复制';
+      button.setAttribute('aria-label', '复制代码');
+      button.setAttribute('aria-live', 'polite');
+      let timer = 0;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          button.textContent = '已复制';
+        } catch {
+          button.textContent = '复制失败';
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { button.textContent = '复制'; }, 1600);
+      });
+      pre.before(wrap);
+      wrap.append(pre, button);
+    }
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+import { postUrl, archiveDate, topicLabels, type Post } from '../lib/posts';
+const { entries, descriptions = true } = Astro.props as { entries: Post[]; descriptions?: boolean };
+---
+<ul class="post-list">
+  {entries.map(p => <li>
+    <div class="post-copy">
+      <a class="post-title" href={postUrl(p)}>{p.data.title}</a>
+      {descriptions && p.data.description && <p>{p.data.description}</p>}
+    </div>
+    <div class="post-meta">{p.data.retrospective ? <span>{archiveDate(p)} · 回顾</span> : <time datetime={p.data.pubDatetime}>{archiveDate(p)}</time>}<span>{topicLabels[p.data.topic]}</span></div>
+  </li>)}
+</ul>
